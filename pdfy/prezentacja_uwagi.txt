@@ -6,3 +6,5 @@ dlaczego nie bierzemy wavow
 	- byczki/niebyczki
 3. Czy przeciwienstwa sie przyciagaja?
 	
+ogarnac kod, ogarnac zmienne, posprawdzac opisy, dodac w byczkach 
+test zaleznosci, 

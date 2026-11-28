@@ -4,12 +4,33 @@ author: Sonia Mituś, Teodor Dimitriadis
 date: 2026-11-28
 format: pdf
 ---
-# Wstep
-
-## Cel, skad dane, pytania badawcze
+# Wstęp
+Głównym celem analizy jest zbadanie jak pewne cechy uczestników wpływają na rezultat szybkiej randki. Wykorzystane dane były zebrane w eksperymencie przeprowadzonym w latach 2002-2004 w Columbia Business School. Podczas tego eksperymentu uczestnicy brali udział w 4 minutowej randce po której wypełniali ankietę, oceniając drugą osobę i decydując czy zobaczyli by się z nią ponownie. Stawiamy pytania. Jak preferencja aby partner był tego samego pochodzenia wpływa na decyzje na temat partnera? Czy samoocena wpływa na decyzję drugiej osoby? Czy faktycznie przeciwieństwa się przyciągają?
 
 ## opis zmiennych
+wave - numer serii randek [1,21]
+age - wiek uczestnika
+race - pochodzenie uczestnika 
+samerace - czy uczestnicy są tego samego pochodzenia {0,1}
+importance_same_race - jak ważne jest pochodzenie partnera [0,10]
+attractive - samoocena dotycząca atrakcyjności [0,10]
+sincere - samoocena dotycząca szczerości [0,10]
+intelligence - samoocena dotycząca inteligencji [0,10]
+funny - samoocena dotycząca zabawności [0,10]
+ambition - samoocena dotycząca ambicji [0,10]
+attractive_partner - ocena atrakcyjności partnera [0,10]
+sincere_partner - ocena szczerości partnera [0,10]
+intelligence_partner - samoocena dotycząca inteligencji [0,10]
+funny_partner - ocena zabawności partnera [0,10]
+ambition_partner - ocena ambicji partnera [0,10]
+interest_corelate - korelacja zainteresowań uczestnika i jego partnera [0,10]
+like - jak podobał się partner [0,10]
+guess_prob_liked - jak prawdopodobne jest że partner polubił uczestnika [1-10]
+decision - czy uczestnik chce się spotkać ponownie
+decision_o - czy partner chce się spotkać ponownie
+match - czy oboje uczestników chce się spotkać ponownie
 
+Pomijamy dane z serii randek numer: 6,7,8,9,12, ponieważ przeprowadzane były na innych warunkach.
 # Analiza 
 
 ```{r}
@@ -21,13 +42,19 @@ library(ggplot2)
 library(tidyverse)
 library(dplyr)
 dane1 <- read_csv('speed-dating.csv')
-dane2 <- dane1 |> select(wave,gender,age,age_o,race,race_o, samerace, importance_same_race,field,attractive_o:shared_interests_o,attractive:ambition,attractive_partner:shared_interests_partner,interests_correlate,like:guess_prob_liked,met:match)
+dane2 <- dane1 |> select(wave,age,race,samerace, importance_same_race,attractive:ambition,attractive_partner:shared_interests_partner,interests_correlate,like,guess_prob_liked,decision,decision_o,match)
 dane3 <- filter(dane2,wave != 6 & wave != 7 & wave != 8 & wave != 9, wave != 12)
 ```
 
-## ogolna analiza 
+## Ogólna analiza
+Aby móć lepiej zaprezentować wyniki naszych rozważań zwracamy uwagę na demografię i strukturę grupy. Jest to grupa młodych osób w większości w wieku od 20 do 30 lat. Struktura pochodzenia uczestników zaprezentowana jest na wykresie kołowym. Pozwala to na oszacowanie jakich grup społecznych tyczą się wyniki tej pracy. 
+
 ```{r}
-#| echo = false
+#| echo: false
+
+
+match_percent <- sum(dane3[['match']], na.rm = TRUE) / length(dane3[['match']]) * 100
+decision_percent <- sum(dane3[['decision']], na.rm = TRUE) / length(dane3[['decision']]) * 100
 
 ggplot(dane3, aes(x = age)) +
   geom_histogram(bins = 20, fill = "blue", color = "white") +
@@ -36,13 +63,7 @@ ggplot(dane3, aes(x = age)) +
        y = "Liczba obserwacji") +
   theme_minimal()
 
-match_percent <- sum(dane3[['match']], na.rm = TRUE) / length(dane3[['match']])
-```
-## rasizm
-```{r}
-#| include: false
-
-df_race <- dane %>%
+df_race <- dane3 %>%
   filter(!is.na(race)) %>%
   count(race) %>%
   mutate(procent = round(n / sum(n) * 100, 1))
@@ -63,22 +84,28 @@ ggplot(df_race, aes(x = "", y = n, fill = factor(race))) +
                     name = "Rasa") +
   labs(title = "Struktura rasowa uczestników") +
   theme_void()
+```
+Procent decyzji na tak wynosi `r round(decision_percent, 1)`%, natomiast obustronnych decyzji `r round(match_percent, 1)`%. 
 
-dane_korelacje <- filter(select(dane3,race,race_o,samerace,importance_same_race,attractive_partner,intelligence_partner,funny_partner,decision))
+## Jak preferencja aby partner był tego samego pochodzenia wpływa na decyzje na temat partnera?
+Uczestnikom eksperymentu zależało na różnych cechach u partnera. Wydzieliliśmy ze wszystkich uczestników tych, którym bardzo zależało, aby partner był tego samego pochodzenia oraz na takich dla których to praktycznie nie miało znaczenia.Najpierw sprawdziliśmy, że fakt tego samego pochodzenia lub nie dla pierwszej grupy jest zmienną zależną od decyzji na tak danego uczestnika, zaś dla drugiej grupy są niezależne. Możemy więc założyć, że uczestnicy podawali swoje prawdziwe preferencje. Rzeczywiście, dla pierwszej z tych grup, gdy uczestnik i partner byli innego pochodzenia, ci uczestnicy częściej odrzucali partnera. Co ciekawe, procent akceptacji partnera wyniósł [25?]%, co można uznać za dość wysoki wynik, biorąc pod uwagę, że ten czynnik miał być bardzo ważny. Ponadto, decyzje pozytywne dla pierwszej grupy, gdy partner był tego samego pochodzenia wyniosły [40?]% w porównaniu do [45?]% dla drugiej grupy dla obu możliwości co do pochodzenia.
+ 
+```{r}
+#| echo: false
+
+dane_korelacje <- filter(select(dane3,race,samerace,importance_same_race,attractive_partner,intelligence_partner,funny_partner,decision))
 
 ## race
 
 dane_korelacje_race <- filter(dane_korelacje, !if_any(c(importance_same_race,samerace,decision), is.na))
 
-# importance >5
-dane_korelacje_race_important <- filter(dane_korelacje_race, importance_same_race > 5)
 ```
 
 ```{r}
 #| echo: false
 
 # importance >5
-dane_korelacje_race_important <- filter(dane_korelacje_race, importance_same_race > 5)
+dane_korelacje_race_important <- filter(dane_korelacje_race, importance_same_race > 7)
 
 # korelacja,testy, warunek cochrana
 X <- dane_korelacje_race_important[['samerace']]
@@ -95,7 +122,7 @@ dane_korelacje_samerace1 <- filter(dane_korelacje_race_important, samerace == 1)
 ggplot(dane_korelacje_samerace0, aes(x = factor(decision))) +
   geom_bar(aes(y = after_stat(prop), group = 1),fill = "blue", width = 0.5) +
   scale_x_discrete(labels = c("0" = "Nie (0)", "1" = "Tak (1)")) +
-  labs(title = "Rozkład decyzji dla samerace=0 i importance>5",
+  labs(title = "Rozkład decyzji dla samerace=0 i importance>7",
        x = "Decyzja",
        y = "Liczba obserwacji") 
 
@@ -107,11 +134,12 @@ ggplot(dane_korelacje_samerace1, aes(x = factor(decision))) +
        y = "Liczba obserwacji")
 ```
 
+
 ```{r}
 #| echo: false
 
 # importance < 5
-dane_korelacje_race_important0 <- filter(dane_korelacje_race, importance_same_race < 5)
+dane_korelacje_race_important0 <- filter(dane_korelacje_race, importance_same_race < 3)
 
 # korelacja,testy, warunek cochrana
 X0 <- dane_korelacje_race_important0[['samerace']]
@@ -128,7 +156,7 @@ dane_korelacje_samerace10 <- filter(dane_korelacje_race_important0, samerace == 
 ggplot(dane_korelacje_samerace00, aes(x = factor(decision))) +
   geom_bar(aes(y = after_stat(prop), group = 1),fill = "blue", width = 0.5) +
   scale_x_discrete(labels = c("0" = "Nie (0)", "1" = "Tak (1)")) +
-  labs(title = "Rozkład decyzji dla samerace = 0 i importance<5",
+  labs(title = "Rozkład decyzji dla samerace = 0 i importance<3",
        x = "Decyzja",
        y = "Liczba obserwacji") 
 
@@ -139,7 +167,10 @@ ggplot(dane_korelacje_samerace10, aes(x = factor(decision))) +
        x = "Decyzja",
        y = "Liczba obserwacji")
 ```
-## byczki/niebyczki
+
+dodac opis metod
+
+## Czy samoocena wpływa na decyzję drugiej osoby?
 
 ```{r}
 #| echo: false
