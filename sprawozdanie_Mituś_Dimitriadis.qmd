@@ -7,30 +7,32 @@ format: pdf
 # Wstęp
 Głównym celem analizy jest zbadanie jak pewne cechy uczestników wpływają na rezultat szybkiej randki. Wykorzystane dane były zebrane w eksperymencie przeprowadzonym w latach 2002-2004 w Columbia Business School. Podczas tego eksperymentu uczestnicy brali udział w 4 minutowej randce po której wypełniali ankietę, oceniając drugą osobę i decydując czy zobaczyli by się z nią ponownie. Stawiamy pytania. Jak preferencja aby partner był tego samego pochodzenia wpływa na decyzje na temat partnera? Czy samoocena wpływa na decyzję drugiej osoby? Czy faktycznie przeciwieństwa się przyciągają?
 
-## opis zmiennych
-wave - numer serii randek [1,21]
-age - wiek uczestnika
-race - pochodzenie uczestnika 
-samerace - czy uczestnicy są tego samego pochodzenia {0,1}
-importance_same_race - jak ważne jest pochodzenie partnera [0,10]
-attractive - samoocena dotycząca atrakcyjności [0,10]
-sincere - samoocena dotycząca szczerości [0,10]
-intelligence - samoocena dotycząca inteligencji [0,10]
-funny - samoocena dotycząca zabawności [0,10]
-ambition - samoocena dotycząca ambicji [0,10]
-attractive_partner - ocena atrakcyjności partnera [0,10]
-sincere_partner - ocena szczerości partnera [0,10]
-intelligence_partner - samoocena dotycząca inteligencji [0,10]
-funny_partner - ocena zabawności partnera [0,10]
-ambition_partner - ocena ambicji partnera [0,10]
-interest_corelate - korelacja zainteresowań uczestnika i jego partnera [0,10]
-like - jak podobał się partner [0,10]
-guess_prob_liked - jak prawdopodobne jest że partner polubił uczestnika [1-10]
-decision - czy uczestnik chce się spotkać ponownie
-decision_o - czy partner chce się spotkać ponownie
-match - czy oboje uczestników chce się spotkać ponownie
+## Opis zmiennych
+
+wave - numer serii randek [1,21] \
+age - wiek uczestnika \
+race - pochodzenie uczestnika \
+samerace - czy uczestnicy są tego samego pochodzenia {0,1} \
+importance_same_race - jak ważne jest pochodzenie partnera [0,10] \
+attractive - samoocena dotycząca atrakcyjności [0,10] \
+sincere - samoocena dotycząca szczerości [0,10] \
+intelligence - samoocena dotycząca inteligencji [0,10] \
+funny - samoocena dotycząca zabawności [0,10] \
+ambition - samoocena dotycząca ambicji [0,10] \
+attractive_partner - ocena atrakcyjności partnera [0,10] \
+sincere_partner - ocena szczerości partnera [0,10] \
+intelligence_partner - samoocena dotycząca inteligencji [0,10] \
+funny_partner - ocena zabawności partnera [0,10] \
+ambition_partner - ocena ambicji partnera [0,10] \
+interest_corelate - korelacja zainteresowań uczestnika i jego partnera [0,10] \
+like - jak podobał się partner [0,10] \
+guess_prob_liked - jak prawdopodobne jest że partner polubił uczestnika [1-10] \
+decision - czy uczestnik chce się spotkać ponownie \
+decision_o - czy partner chce się spotkać ponownie \
+match - czy oboje uczestników chce się spotkać ponownie \
 
 Pomijamy dane z serii randek numer: 6,7,8,9,12, ponieważ przeprowadzane były na innych warunkach.
+
 # Analiza 
 
 ```{r}
@@ -51,7 +53,8 @@ Aby móć lepiej zaprezentować wyniki naszych rozważań zwracamy uwagę na dem
 
 ```{r}
 #| echo: false
-
+#| warning: false
+#| message: false
 
 match_percent <- sum(dane3[['match']], na.rm = TRUE) / length(dane3[['match']]) * 100
 decision_percent <- sum(dane3[['decision']], na.rm = TRUE) / length(dane3[['decision']]) * 100
@@ -60,42 +63,33 @@ ggplot(dane3, aes(x = age)) +
   geom_histogram(bins = 20, fill = "blue", color = "white") +
   labs(title = "Rozkład wieku",
        x = "Wartość",
-       y = "Liczba obserwacji") +
-  theme_minimal()
+       y = "Liczba obserwacji")
+  
 
-df_race <- dane3 %>%
-  filter(!is.na(race)) %>%
-  count(race) %>%
+df_race <- dane3 |>
+  filter(!is.na(race)) |>
+  count(race) |>
   mutate(procent = round(n / sum(n) * 100, 1))
 
 ggplot(df_race, aes(x = "", y = n, fill = factor(race))) +
   geom_col(width = 1, color = "white") +
   coord_polar("y") +
-  geom_text(aes(label = ifelse(procent >= 3, paste0(procent, "%"), "")),
+  geom_text(aes(label = paste0(procent, "%")),
             position = position_stack(vjust = 0.5),
-            color = "white", size = 4, fontface = "bold") +
-  scale_fill_brewer(palette = "Set2",
-                    labels = c("1" = "Black / African American",
-                               "2" = "European / Caucasian",
-                               "3" = "Latino / Hispanic",
-                               "4" = "Asian / Pacific Islander",
-                               "5" = "Native American",
-                               "6" = "Other"),
-                    name = "Rasa") +
-  labs(title = "Struktura rasowa uczestników") +
+            color = "white", size = 4) +
+  labs(title = "Struktura pochodzenia uczestników") +
   theme_void()
 ```
 Procent decyzji na tak wynosi `r round(decision_percent, 1)`%, natomiast obustronnych decyzji `r round(match_percent, 1)`%. 
 
 ## Jak preferencja aby partner był tego samego pochodzenia wpływa na decyzje na temat partnera?
-Uczestnikom eksperymentu zależało na różnych cechach u partnera. Wydzieliliśmy ze wszystkich uczestników tych, którym bardzo zależało, aby partner był tego samego pochodzenia oraz na takich dla których to praktycznie nie miało znaczenia.Najpierw sprawdziliśmy, że fakt tego samego pochodzenia lub nie dla pierwszej grupy jest zmienną zależną od decyzji na tak danego uczestnika, zaś dla drugiej grupy są niezależne. Możemy więc założyć, że uczestnicy podawali swoje prawdziwe preferencje. Rzeczywiście, dla pierwszej z tych grup, gdy uczestnik i partner byli innego pochodzenia, ci uczestnicy częściej odrzucali partnera. Co ciekawe, procent akceptacji partnera wyniósł [25?]%, co można uznać za dość wysoki wynik, biorąc pod uwagę, że ten czynnik miał być bardzo ważny. Ponadto, decyzje pozytywne dla pierwszej grupy, gdy partner był tego samego pochodzenia wyniosły [40?]% w porównaniu do [45?]% dla drugiej grupy dla obu możliwości co do pochodzenia.
+
+Uczestnikom eksperymentu zależało na różnych cechach u partnera. Wydzieliliśmy ze wszystkich uczestników tych, którym bardzo zależało, aby partner był tego samego pochodzenia oraz na takich dla których to praktycznie nie miało znaczenia. Najpierw sprawdziliśmy, że fakt tego samego pochodzenia lub nie dla pierwszej grupy jest zmienną zależną od decyzji na tak danego uczestnika, zaś dla drugiej grupy są niezależne. Możemy więc założyć, że uczestnicy podawali swoje prawdziwe preferencje. Rzeczywiście, dla pierwszej z tych grup, gdy uczestnik i partner byli innego pochodzenia, ci uczestnicy częściej odrzucali partnera. Co ciekawe, procent akceptacji partnera wyniósł [25?]%, co można uznać za dość wysoki wynik, biorąc pod uwagę, że ten czynnik miał być bardzo ważny. Ponadto, decyzje pozytywne dla pierwszej grupy, gdy partner był tego samego pochodzenia wyniosły [40?]% w porównaniu do [45?]% dla drugiej grupy dla obu możliwości co do pochodzenia.
  
 ```{r}
 #| echo: false
 
 dane_korelacje <- filter(select(dane3,race,samerace,importance_same_race,attractive_partner,intelligence_partner,funny_partner,decision))
-
-## race
 
 dane_korelacje_race <- filter(dane_korelacje, !if_any(c(importance_same_race,samerace,decision), is.na))
 
@@ -104,10 +98,9 @@ dane_korelacje_race <- filter(dane_korelacje, !if_any(c(importance_same_race,sam
 ```{r}
 #| echo: false
 
-# importance >5
+# importance > 5
 dane_korelacje_race_important <- filter(dane_korelacje_race, importance_same_race > 7)
 
-# korelacja,testy, warunek cochrana
 X <- dane_korelacje_race_important[['samerace']]
 Y <- dane_korelacje_race_important[['decision']]
 mcc <- cor(X,Y)
@@ -141,7 +134,6 @@ ggplot(dane_korelacje_samerace1, aes(x = factor(decision))) +
 # importance < 5
 dane_korelacje_race_important0 <- filter(dane_korelacje_race, importance_same_race < 3)
 
-# korelacja,testy, warunek cochrana
 X0 <- dane_korelacje_race_important0[['samerace']]
 Y0 <- dane_korelacje_race_important0[['decision']]
 mcc0 <- cor(X0,Y0)
@@ -168,7 +160,6 @@ ggplot(dane_korelacje_samerace10, aes(x = factor(decision))) +
        y = "Liczba obserwacji")
 ```
 
-dodac opis metod
 
 ## Czy samoocena wpływa na decyzję drugiej osoby?
 
@@ -183,8 +174,6 @@ sr_cecha <- mean(dane3$attractive, na.rm = TRUE) +
 
 sr_like <- mean(dane3$guess_prob_liked, na.rm = TRUE)
 
-
-#colSums(is.na(dane3))
 dane4 <- filter(dane3, !if_any(c(attractive,sincere,intelligence,funny,ambition), is.na))
 
 grupa_low <- filter(dane4, attractive + sincere + intelligence + funny + ambition < sr_cecha - 5, guess_prob_liked < sr_like - 1)
@@ -219,7 +208,6 @@ sr_fun <- mean(dane3$funny, na.rm = TRUE)
 sr_int <- mean(dane3$intelligence, na.rm = TRUE)
 sr_amb <- mean(dane3$ambition, na.rm = TRUE)
 
-#colSums(is.na(dane3))
 dane5 <- filter(dane3, !if_any(c(attractive,sincere,intelligence,funny,ambition,
                                  attractive_partner,sincere_partner,intelligence_partner,funny_partner,ambition_partner), is.na))
 
@@ -237,11 +225,8 @@ porownanie_df <- data.frame(
 
 ggplot(porownanie_df, aes(x = Populacja, y = Stosunek_Match, fill = Populacja)) +
   geom_bar(stat = "identity", width = 0.5, color = "black", alpha = 0.8) +
-  
-  # --- TUTAJ DODAJESZ WŁASNE KOLORY ---
   scale_fill_manual(values = c("Cała populacja" = "darkseagreen1", 
                                "Grupa przeciwieństw" = "deeppink")) +
-  # -----------------------------------
 
 scale_y_continuous(labels = scales::percent_format(accuracy = 1)) + 
   labs(title = "Porównanie odsetka obustronnych decyzji pozytywnych",
