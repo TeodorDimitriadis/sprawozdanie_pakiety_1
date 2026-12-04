@@ -22,8 +22,8 @@ dane1 <- read_csv('speed-dating.csv')
 dane2 <- dane1 |> select(wave,age,race,samerace, importance_same_race,attractive:ambition,attractive_partner:shared_interests_partner,interests_correlate,like,guess_prob_liked,decision,decision_o,match)
 dane3 <- filter(dane2,wave != 6 & wave != 7 & wave != 8 & wave != 9, wave != 12)
 
-match_percent <- sum(dane3[['match']], na.rm = TRUE) / length(dane3[['match']]) * 100
-decision_percent <- sum(dane3[['decision']], na.rm = TRUE) / length(dane3[['decision']]) * 100
+match_percent <- mean(dane3$match, na.rm = TRUE) * 100
+decision_percent <- mean(dane3$decision, na.rm = TRUE) * 100
 ```
 # Wstęp
 Głównym celem analizy jest zbadanie jak pewne cechy uczestników wpływają na rezultat szybkiej randki. Wykorzystane dane zebrane były w eksperymencie przeprowadzonym w latach 2002-2004 w Columbia Business School i udostępnione na publicznej licencji. Podczas tego eksperymentu uczestnicy brali udział w 4 minutowej randce po której wypełniali ankietę, oceniając drugą osobę i decydując czy zobaczyli by się z nią ponownie.  Procent decyzji na tak wynosi `r round(decision_percent, 1)`%, natomiast obustronnych decyzji `r round(match_percent, 1)`%.
@@ -41,13 +41,13 @@ Głównym celem analizy jest zbadanie jak pewne cechy uczestników wpływają na
 
 
 opis_zmiennych <- data.frame(
-  Zmienna = c('wave', 'age', 'race', 'samerace', 'importance_same_race', 'attractive', 'sincere', 'intelligence', 'funny', 'ambition', 'attractive_partner', 'sincere_partner', 'intelligence_partner', 'funny_partner', 'ambition_partner', 'interest_corelate', 'like', 'guess_prob_liked', 'decision', 'decision_o', 'match'),
+  Zmienna = c('wave', 'age', 'race', 'samerace', 'importance_same_race', 'attractive', 'sincere', 'intelligence', 'funny', 'ambition', 'attractive_partner', 'sincere_partner', 'intelligence_partner', 'funny_partner', 'ambition_partner', 'interests_correlate', 'like', 'guess_prob_liked', 'decision', 'decision_o', 'match'),
   Opis = c('Numer serii randek [1,21]', 'Wiek uczestnika', 'Pochodzenie uczestnika', 'Czy uczestnicy są tego samego pochodzenia {0,1}', 'Jak ważne jest pochodzenie partnera [0,10]', 'Samoocena dotycząca atrakcyjności [0,10]', 'Samoocena dotycząca szczerości [0,10]', 'Samoocena dotycząca inteligencji [0,10]', 'Samoocena dotycząca zabawności [0,10]', 'Samoocena dotycząca ambicji [0,10]', 'Ocena atrakcyjności partnera [0,10]', 'Ocena szczerości partnera [0,10]', 'Ocena inteligencji partnera [0,10]', 'Ocena zabawności partnera [0,10]', 'Ocena ambicji partnera [0,10]', 'Korelacja zainteresowań uczestnika i jego partnera', 'Ogólna ocena partnera [0,10]', 'Jak prawdopodobne jest, że partner polubił uczestnika [1-10]', 'Czy uczestnik chce się spotkać ponownie {0,1}', 'Czy partner chce się spotkać ponownie {0,1}', 'Czy oboje uczestników chce się spotkać ponownie {0,1}')
 )
 knitr::kable(opis_zmiennych)
 ```
 
-Pomijamy dane z serii randek numer: 6,7,8,9,12, ponieważ przeprowadzane były na innych warunkach. W danych zaobserwowano dwa przypadki, w których uczestnicy ocenili swoich partnerów poza skalę (kategorie: funny_o, attractive_o), jednak nie wpływa to na wynik, więc nie usuwamy tych danych.
+Pomijamy dane z serii randek numer: 6,7,8,9,12, ponieważ przeprowadzane były na innych warunkach. W danych zaobserwowano dwa przypadki, w których uczestnicy ocenili swoich partnerów poza skalę (kategorie: funny_o, attractive_o), jednak nie wpływa to na wynik, więc nie usuwamy tych danych. Podczas analizy usuwaliśmy dane niekompletne z kolumn, z których aktualnie korzystaliśmy. W oryginalnych danych zarówno typy kolumn jak i nazwy zmiennych były zapisane przejrzyście i konsekwentnie, więc zostawiamy je bez zmian.
 
 # Analiza 
 
@@ -79,6 +79,47 @@ ggplot(df_race, aes(x = "", y = n, fill = factor(race))) +
   labs(title = "Struktura pochodzenia", fill = "Pochodzenie") +
   theme_void()
 ```
+## Statystyki opisowe
+Poniżej przedstawiamy wybrane statystyki opisowe użyte do analizy lub przydatne do oceny rozkładów.
+```{r}
+#| echo: false
+
+statystyki_opisowe <- data.frame(
+  Zmienna = c(
+    "attractive", "attractive_partner", "ambition", "ambition_partner",
+    "funny", "funny_partner", "intelligence", "intelligence_partner",
+    "like", "guess_prob_liked"
+  ),
+  Średnia = round(c(
+    mean(dane3$attractive, na.rm = TRUE),
+    mean(dane3$attractive_partner, na.rm = TRUE),
+    mean(dane3$ambition, na.rm = TRUE),
+    mean(dane3$ambition_partner, na.rm = TRUE),
+    mean(dane3$funny, na.rm = TRUE),
+    mean(dane3$funny_partner, na.rm = TRUE),
+    mean(dane3$intelligence, na.rm = TRUE),
+    mean(dane3$intelligence_partner, na.rm = TRUE),
+    mean(dane3$like, na.rm = TRUE),
+    mean(dane3$guess_prob_liked, na.rm = TRUE)
+  ), 2),
+  Standardowe_odchylenie = round(c(
+    sd(dane3$attractive, na.rm = TRUE),
+    sd(dane3$attractive_partner, na.rm = TRUE),
+    sd(dane3$ambition, na.rm = TRUE),
+    sd(dane3$ambition_partner, na.rm = TRUE),
+    sd(dane3$funny, na.rm = TRUE),
+    sd(dane3$funny_partner, na.rm = TRUE),
+    sd(dane3$intelligence, na.rm = TRUE),
+    sd(dane3$intelligence_partner, na.rm = TRUE),
+    sd(dane3$like, na.rm = TRUE),
+    sd(dane3$guess_prob_liked, na.rm = TRUE)
+  ), 2)
+)
+
+knitr::kable(statystyki_opisowe)
+```
+
+
 
 ## Jak preferencja aby partner był tego samego pochodzenia wpływa na decyzje na temat partnera?
 
@@ -99,7 +140,7 @@ dane_korelacje_race <- filter(dane_korelacje, !if_any(c(importance_same_race,sam
 ```{r}
 #| echo: false
 
-# importance > 5
+# importance > 7
 dane_korelacje_race_important <- filter(dane_korelacje_race, importance_same_race > 7)
 
 X <- dane_korelacje_race_important[['samerace']]
@@ -136,7 +177,7 @@ ggplot(dane_korelacje_samerace1, aes(x = factor(decision))) +
 ```{r}
 #| echo: false
 
-# importance < 5
+# importance < 3
 dane_korelacje_race_important0 <- filter(dane_korelacje_race, importance_same_race < 3)
 
 X0 <- dane_korelacje_race_important0[['samerace']]
