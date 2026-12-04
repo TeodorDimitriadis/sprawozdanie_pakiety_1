@@ -26,7 +26,7 @@ match_percent <- sum(dane3[['match']], na.rm = TRUE) / length(dane3[['match']]) 
 decision_percent <- sum(dane3[['decision']], na.rm = TRUE) / length(dane3[['decision']]) * 100
 ```
 # Wstęp
-Głównym celem analizy jest zbadanie jak pewne cechy uczestników wpływają na rezultat szybkiej randki. Wykorzystane dane zebrane były  w eksperymencie przeprowadzonym w latach 2002-2004 w Columbia Business School. Podczas tego eksperymentu uczestnicy brali udział w 4 minutowej randce po której wypełniali ankietę, oceniając drugą osobę i decydując czy zobaczyli by się z nią ponownie.  Procent decyzji na tak wynosi `r round(decision_percent, 1)`%, natomiast obustronnych decyzji `r round(match_percent, 1)`%.
+Głównym celem analizy jest zbadanie jak pewne cechy uczestników wpływają na rezultat szybkiej randki. Wykorzystane dane zebrane były w eksperymencie przeprowadzonym w latach 2002-2004 w Columbia Business School i udostępnione na publicznej licencji. Podczas tego eksperymentu uczestnicy brali udział w 4 minutowej randce po której wypełniali ankietę, oceniając drugą osobę i decydując czy zobaczyli by się z nią ponownie.  Procent decyzji na tak wynosi `r round(decision_percent, 1)`%, natomiast obustronnych decyzji `r round(match_percent, 1)`%.
 
 ## Pytania badawcze
 1. Jak preferencja aby partner był tego samego pochodzenia wpływa na decyzje na temat partnera?
@@ -47,7 +47,7 @@ opis_zmiennych <- data.frame(
 knitr::kable(opis_zmiennych)
 ```
 
-Pomijamy dane z serii randek numer: 6,7,8,9,12, ponieważ przeprowadzane były na innych warunkach.
+Pomijamy dane z serii randek numer: 6,7,8,9,12, ponieważ przeprowadzane były na innych warunkach. W danych zaobserwowano dwa przypadki, w których uczestnicy ocenili swoich partnerów poza skalę (kategorie: funny_o, attractive_o), jednak nie wpływa to na wynik, więc nie usuwamy tych danych.
 
 # Analiza 
 

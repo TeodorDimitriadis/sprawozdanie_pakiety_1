@@ -1,8 +1,4 @@
-factor race - wykres kolowy #
-polskie znaki
-sprawdzic roundy #
-zamienic miejsce wykresow #
-
 statystyki opisowe
 czyszczenie danych
 komentarz o nazwach zmiennych i typach kolumn
+licencja
